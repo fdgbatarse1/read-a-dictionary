@@ -45,24 +45,28 @@ export const SUBSTANCE_LABEL: Record<Substance, string> = {
 
 export type VagueTerm = { text: string; whyEs: string; betterTerms: string[] };
 
+export type SlotFinding = { text: string | null; reasonEs: string };
+
+export type Finding = { text: string; reasonEs: string };
+
 export type LearnedTerm = { term: string; meaningEs: string };
 
 export type Detection = {
   substance: Substance;
-  slots: Record<Slot, string | null>;
+  slots: Record<Slot, SlotFinding>;
   vagueTerms: VagueTerm[];
-  events: string[];
-  counts: string[];
+  events: { items: string[]; reasonEs: string };
+  counts: Finding[];
   rewrite: { prompts: string[]; learned: LearnedTerm[] };
   durationSeconds: number | null;
   loop: boolean;
 };
 
 export type Issue =
-  | { kind: "missing_slot"; slot: Slot }
+  | { kind: "missing_slot"; slot: Slot; reasonEs: string }
   | { kind: "vague_terms"; terms: VagueTerm[] }
-  | { kind: "multiple_events"; events: string[] }
-  | { kind: "exact_count"; counts: string[] };
+  | { kind: "multiple_events"; events: string[]; reasonEs: string }
+  | { kind: "exact_count"; counts: Finding[] };
 
 export const ISSUE_RULES: Record<Issue["kind"], { title: string; why: string; source: Source }> = {
   missing_slot: {
@@ -89,11 +93,11 @@ export const ISSUE_RULES: Record<Issue["kind"], { title: string; why: string; so
 
 export function findIssues(d: Detection): Issue[] {
   const missing: Issue[] = REQUIRED_SLOTS[d.substance]
-    .filter((slot) => !d.slots[slot]?.trim())
-    .map((slot) => ({ kind: "missing_slot", slot }));
+    .filter((slot) => !d.slots[slot].text?.trim())
+    .map((slot) => ({ kind: "missing_slot", slot, reasonEs: d.slots[slot].reasonEs }));
   const extra: Issue[] = [];
   if (d.vagueTerms.length > 0) extra.push({ kind: "vague_terms", terms: d.vagueTerms });
-  if (d.events.length > 1) extra.push({ kind: "multiple_events", events: d.events });
+  if (d.events.items.length > 1) extra.push({ kind: "multiple_events", events: d.events.items, reasonEs: d.events.reasonEs });
   if (d.counts.length > 0) extra.push({ kind: "exact_count", counts: d.counts });
   return [...missing, ...extra];
 }
