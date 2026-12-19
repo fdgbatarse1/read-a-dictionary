@@ -1,16 +1,18 @@
 import { z } from "zod";
 import type { Detection } from "./domain";
 
-const slotText = z.string().nullable();
+const slot = z.strictObject({ text: z.string().nullable(), reasonEs: z.string() });
+
+const finding = z.strictObject({ text: z.string(), reasonEs: z.string() });
 
 export const detectionSchema = z.strictObject({
   substance: z.enum(["solid", "liquid", "gas", "designed"]),
   slots: z.strictObject({
-    action: slotText,
-    material: slotText,
-    setting: slotText,
-    atmosphere: slotText,
-    performance: slotText,
+    action: slot,
+    material: slot,
+    setting: slot,
+    atmosphere: slot,
+    performance: slot,
   }),
   vagueTerms: z.array(
     z.strictObject({
@@ -19,8 +21,8 @@ export const detectionSchema = z.strictObject({
       betterTerms: z.array(z.string()),
     }),
   ),
-  events: z.array(z.string()),
-  counts: z.array(z.string()),
+  events: z.strictObject({ items: z.array(z.string()), reasonEs: z.string() }),
+  counts: z.array(finding),
   rewrite: z.strictObject({
     prompts: z.array(z.string().min(1).transform((t) => t.slice(0, 450))).min(1).transform((a) => a.slice(0, 3)),
     learned: z.array(z.strictObject({ term: z.string(), meaningEs: z.string() })),

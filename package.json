@@ -9,7 +9,6 @@
     "test": "node --test lib/*.test.ts"
   },
   "dependencies": {
-    "@fontsource/instrument-serif": "^5.3.1",
     "geist": "^1.10.0",
     "next": "16.5.3",
     "react": "19.3.1",
