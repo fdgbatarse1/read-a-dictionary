@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-paper: #f4efe4;
+  --color-card: #fbf8f1;
+  --color-ink: #1b1915;
+  --color-muted: #6f675a;
+  --color-rule: #d9d0bf;
+  --color-mark: #c2410c;
+  --color-good: #3f6212;
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-serif);
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+.vague {
+  text-decoration: underline wavy var(--color-mark);
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1.5px;
+}
